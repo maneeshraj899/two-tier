@@ -1,0 +1,30 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: default_db
+      MYSQL_USER: default_user
+      MYSQL_PASSWORD: default_password
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  flask-app:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: default_user
+      MYSQL_PASSWORD: default_password
+      MYSQL_DB: default_db
+      SECRET_KEY: change-me-in-production
+    depends_on:
+      mysql:
+        condition: service_healthy

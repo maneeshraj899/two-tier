@@ -1,0 +1,29 @@
+{% from "_macros.html" import icon %}
+<aside class="auth-art">
+  <div>
+    <h2>Your voice matters.</h2>
+    <p>Share feedback, see what others think and help make things better.</p>
+  </div>
+  <svg class="illustration" viewBox="0 0 340 230" aria-hidden="true">
+    <rect x="30" y="24" width="220" height="126" rx="22" fill="#fff"/>
+    <path d="M68 148v34l40-34Z" fill="#fff"/>
+    <circle cx="68" cy="62" r="16" fill="#c4b5fd"/>
+    <rect x="94" y="52" width="86" height="8" rx="4" fill="#4f46e5"/>
+    <rect x="94" y="68" width="58" height="7" rx="3.5" fill="#c7d2fe"/>
+    <rect x="52" y="96" width="174" height="8" rx="4" fill="#ddd6fe"/>
+    <rect x="52" y="114" width="132" height="8" rx="4" fill="#ddd6fe"/>
+    <rect x="164" y="132" width="156" height="72" rx="20" fill="#fde68a"/>
+    <path d="M282 202v24l-30-24Z" fill="#fde68a"/>
+    <path id="star" d="m196 154 4.3 8.8 9.7 1.4-7 6.8 1.7 9.6-8.7-4.6-8.7 4.6 1.7-9.6-7-6.8 9.7-1.4Z" fill="#f59e0b"/>
+    <use href="#star" x="32"/>
+    <use href="#star" x="64"/>
+    <use href="#star" x="96"/>
+    <circle cx="286" cy="50" r="30" fill="#34d399"/>
+    <path d="m272 50 10 10 18-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <ul>
+    <li>{{ icon('chat') }} Post feedback in seconds</li>
+    <li>{{ icon('clock') }} Changed your mind? Delete within 5 minutes</li>
+    <li>{{ icon('shield') }} Securely hashed passwords</li>
+  </ul>
+</aside>

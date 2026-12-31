@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, avatar, empty_state %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Admin dashboard</h1>
+    <p>Manage user accounts and moderate feedback.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong>{{ users|length }}</strong><span>Accounts</span></div>
+    <div class="stat"><strong>{{ users|selectattr('is_admin')|list|length }}</strong><span>Admins</span></div>
+    <div class="stat"><strong>{{ feedback|length }}</strong><span>Feedback</span></div>
+  </div>
+</section>
+
+<section class="card panel">
+  <div class="panel-head">
+    <h2 class="section-title">Users</h2>
+    <div class="input-wrap">{{ icon('search') }}<input type="search" placeholder="Search users" aria-label="Search users" data-filter="#users tbody tr"></div>
+  </div>
+  <div class="table-wrap">
+    <table id="users">
+      <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Joined (UTC)</th><th></th></tr></thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>
+            <div class="person">
+              {{ avatar(user) }}
+              <div><strong>{{ full_name(user) }}</strong><small>@{{ user.username }}</small></div>
+            </div>
+          </td>
+          <td data-label="Email">{{ user.email or '—' }}</td>
+          <td data-label="Role"><span class="badge {{ 'badge-admin' if user.is_admin else 'badge-user' }}">{{ 'Admin' if user.is_admin else 'User' }}</span></td>
+          <td data-label="Joined">{{ user.created_at.strftime('%d %b %Y') }}</td>
+          <td>
+            {% if user.id != current_user.id %}
+            <form method="post" action="{{ url_for('admin_delete_user', user_id=user.id) }}" data-confirm="Delete user {{ user.username }} and all their feedback?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-danger btn-sm">{{ icon('trash') }} Delete user</button>
+            </form>
+            {% else %}
+              <span class="muted">You</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card panel">
+  <div class="panel-head">
+    <h2 class="section-title">All feedback</h2>
+    <div class="input-wrap">{{ icon('search') }}<input type="search" placeholder="Search feedback" aria-label="Search feedback" data-filter="#moderation .post"></div>
+  </div>
+  <div class="feed" id="moderation">
+    {% for item in feedback %}
+      <article class="card post">
+        {{ avatar(item) }}
+        <div class="post-body">
+          <div class="post-head">
+            <strong>{{ full_name(item) }}</strong>
+            <span>@{{ item.username }} · {{ item.created_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+          </div>
+          <p class="post-message">{{ item.message }}</p>
+          <div class="post-actions">
+            <form method="post" action="{{ url_for('admin_delete_feedback', feedback_id=item.id) }}" data-confirm="Delete this feedback?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-danger btn-sm">{{ icon('trash') }} Delete feedback</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% else %}
+      {{ empty_state('No feedback yet.') }}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, avatar, empty_state %}
+{% block title %}Feedback{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Hello, {{ current_user.first_name or current_user.username }} 👋</h1>
+    <p>Tell us what's working and what could be better.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong>{{ feedback|length }}</strong><span>Total feedback</span></div>
+    <div class="stat"><strong>{{ feedback|selectattr('user_id', 'equalto', current_user.id)|list|length }}</strong><span>Posted by you</span></div>
+  </div>
+</section>
+
+<div class="layout">
+  <section class="card card-pad composer">
+    <h2>Leave feedback</h2>
+    <form method="post" action="{{ url_for('create_feedback') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <textarea name="message" rows="5" maxlength="{{ max_length }}" data-counter="counter" placeholder="Write your feedback..." aria-label="Your feedback" required></textarea>
+      <div class="composer-foot">
+        <span>Deletable for 5 minutes</span>
+        <span id="counter"></span>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">{{ icon('chat') }} Submit feedback</button>
+    </form>
+  </section>
+
+  <section>
+    <h2 class="section-title">Recent feedback</h2>
+    <div class="feed">
+      {% for item in feedback %}
+        <article class="card post {{ 'mine' if item.user_id == current_user.id }}">
+          {{ avatar(item) }}
+          <div class="post-body">
+            <div class="post-head">
+              <strong>{{ full_name(item) }}</strong>
+              <span>@{{ item.username }} · {{ item.created_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+            </div>
+            <p class="post-message">{{ item.message }}</p>
+            {% if item.can_delete %}
+              <div class="post-actions" {% if item.seconds_left is not none %}data-seconds-left="{{ item.seconds_left }}"{% endif %}>
+                <form method="post" action="{{ url_for('delete_feedback', feedback_id=item.id) }}" data-confirm="Delete this feedback?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="btn btn-danger btn-sm">{{ icon('trash') }} Delete</button>
+                </form>
+                {% if item.seconds_left is not none %}<span class="badge badge-timer countdown">Deletable for 5 minutes</span>{% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </article>
+      {% else %}
+        <div class="card">{{ empty_state('No feedback yet. Be the first to share your thoughts!') }}</div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

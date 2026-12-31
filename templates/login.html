@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="card auth">
+  {% include "_auth_art.html" %}
+  <div class="auth-form">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to share and manage your feedback.</p>
+    <form method="post" action="{{ url_for('login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field">
+        <label for="username">Username</label>
+        <div class="input-wrap">{{ icon('at') }}<input id="username" type="text" name="username" value="{{ username }}" autocomplete="username" placeholder="Your username" required autofocus></div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap">{{ icon('lock') }}<input id="password" type="password" name="password" autocomplete="current-password" placeholder="Your password" data-password required><button type="button" class="toggle-password">Show</button></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    </form>
+    <p class="auth-switch">No account yet? <a href="{{ url_for('signup') }}">Sign up</a></p>
+  </div>
+</section>
+{% endblock %}
